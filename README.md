@@ -2,9 +2,9 @@
 
 在听竹山房落子，转到云阙月华看一场「海底捞月」。棋盘、棋子和终局演出由 Three.js 实时绘制，支持桌面和手机。无需账号，可直接同屏对弈、挑战五档人机，或从绝杀演武开始。
 
-**[Windows 便携版说明](docs/Windows.md) · [构建与部署](docs/部署指南.md) · [素材与许可](CREDITS.md)**
+**[在线试玩《弈山河》](https://flowermuyi.me/Yishanhe-3D/)** · **[Windows 便携版说明](docs/Windows.md) · [构建与部署](docs/部署指南.md) · [素材与许可](CREDITS.md)**
 
-**十八式实机定格**：[横屏总览](docs/绝杀新版.png) · [竖屏总览](docs/绝杀竖屏.png)
+**十八式实机定格**：[横屏总览](docs/绝杀新版.png) · [竖屏总览](docs/绝杀竖屏.png) · [实测记录](docs/qa-v2.md)
 
 ## 第一次上手
 
