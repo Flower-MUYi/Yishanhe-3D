@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- Development fixture only. No UI state, credentials, remote assets, or production hooks. -->
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>弈山河 · 绝杀分镜回归</title>
+  </head>
+  <body>
+    <script type="module">
+      import * as T from 'three'
+      import { makeFilm } from '../src/world/film.ts'
+      import { studio } from '../src/world/art.ts'
+      import { release } from '../src/world/forms.ts'
+      import { classify, studies, studyPosition } from '../src/game/studies.ts'
+      import { parseFen, fromUci, general } from '../src/game/rules.ts'
+      import { step, line, tail } from '../src/game/match.ts'
+
+      const endings = studies.map((s) => tail(step(line(studyPosition(s)), s.move)))
+      // Three pawns, no rook. This is a real win but not 海底捞月.
+      endings.push(tail(step(line(parseFen('4k4/3P1P3/4P4/9/9/9/9/9/9/5K3 w')), fromUci('e7e8'))))
+      const fixtures = endings.map((f) => ({
+        study: classify(f),
+        piece: f.pos.board[general(f.pos.board, f.pos.turn)],
+        end: f.end,
+      }))
+      const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = T.PCFShadowMap
+      const environment = studio()
+      const sheet = (width, height) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        return canvas.getContext('2d', { willReadFrequently: true })
+      }
+      const desktop = sheet(3 * 640, 6 * 392)
+      const portrait = sheet(6 * 286, 3 * 651)
+      const thumbs = sheet(96, 64)
+      function cell(ctx, i, cols, name) {
+        const { width, height } = renderer.domElement
+        const x = (i % cols) * width
+        const y = Math.floor(i / cols) * (height + 32)
+        ctx.drawImage(renderer.domElement, x, y)
+        ctx.fillStyle = '#181a1e'
+        ctx.fillRect(x, y + height, width, 32)
+        ctx.fillStyle = '#f4dba2'
+        ctx.font = 'bold 17px "Microsoft YaHei", sans-serif'
+        const label = i < studies.length ? String(i + 1).padStart(2, '0') : '通用'
+        ctx.fillText(label + '  ' + name, x + 12, y + height + 22)
+      }
+      function sample() {
+        thumbs.drawImage(renderer.domElement, 0, 0, 96, 64)
+        const pixels = thumbs.getImageData(0, 0, 96, 64).data
+        const luma = new Uint8Array(96 * 64)
+        let lo = 255,
+          hi = 0,
+          sum = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+          const y = (pixels[i] * 54 + pixels[i + 1] * 183 + pixels[i + 2] * 19) >> 8
+          lo = Math.min(lo, y)
+          hi = Math.max(hi, y)
+          sum += y
+          luma[i >> 2] = y
+        }
+        return { luma, range: hi - lo, avg: sum / luma.length }
+      }
+      function difference(a, b) {
+        let sum = 0
+        for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i])
+        return sum / a.length
+      }
+      const posters = []
+      function run(i) {
+        const { study, piece, end } = fixtures[i]
+        const cues = [],
+          checks = []
+        const obj = makeFilm(study, piece, environment, (cue) => cues.push(cue))
+        let valid = true,
+          meshes = 0,
+          peak = 0
+        const inspected = new Set()
+        obj.scene.traverse((o) => {
+          if (!o.isMesh) return
+          meshes++
+          const geometry = o.geometry
+          if (inspected.has(geometry)) return
+          inspected.add(geometry)
+          if (!geometry.attributes.position?.count) valid = false
+          for (const attr of Object.values(geometry.attributes)) {
+            const v = attr.array
+            for (let a = 0; a < v.length; a++) {
+              if (!Number.isFinite(v[a])) {
+                valid = false
+                break
+              }
+            }
+          }
+        })
+        function render(t, w, h, audible = true) {
+          if (renderer.domElement.width !== w || renderer.domElement.height !== h) {
+            renderer.setSize(w, h, false)
+          }
+          obj.draw(t, w / h, audible)
+          renderer.render(obj.scene, obj.camera)
+          peak = Math.max(peak, renderer.info.render.triangles)
+          obj.scene.traverseVisible((o) => {
+            if (!o.matrixWorld.elements.every(Number.isFinite)) valid = false
+          })
+          const { range, avg, luma } = sample()
+          checks.push({ t, w, h, range, avg, triangles: renderer.info.render.triangles })
+          return luma
+        }
+        const opening = render(0.09, 640, 360)
+        render(0.32, 640, 360)
+        const pose = render(0.53, 640, 360)
+        cell(desktop, i, 3, study.name)
+        render(0.665, 640, 360)
+        const last = render(0.84, 640, 360)
+        render(0.97, 640, 360)
+        render(0.53, 286, 619, false)
+        cell(portrait, i, 6, study.name)
+        render(0.74, 640, 296, false)
+        const restored = render(0.53, 640, 360, false)
+        const nearest = Math.min(255, ...posters.map((prior) => difference(prior, pose)))
+        posters.push(pose)
+        function dispose(film) {
+          film.scene.traverse((o) => {
+            if (o.isDirectionalLight) o.shadow.dispose()
+          })
+          release(film.scene)
+          renderer.renderLists.dispose()
+        }
+        dispose(obj)
+        // A red general instead of the black one, and a seek across the first two cue points.
+        // Audibly resuming should not replay skipped cues, even after rewinding.
+        const resumed = []
+        const alternate = makeFilm(study, piece ^ 128, environment, (cue) => resumed.push(cue))
+        // Compare at entrance, before the gate or seal hides the general.
+        alternate.draw(0.09, 16 / 9, false)
+        renderer.render(alternate.scene, alternate.camera)
+        const alternateFrame = sample()
+        const changed = difference(opening, alternateFrame.luma)
+        alternate.draw(0.4, 16 / 9, false)
+        alternate.draw(0.95, 16 / 9)
+        alternate.draw(0.08, 16 / 9)
+        alternate.draw(0.97, 16 / 9)
+        dispose(alternate)
+        const gl = renderer.getContext()
+        const contextLost = gl.isContextLost()
+        const glError = gl.getError()
+
+        return {
+          id: study.id,
+          name: study.name,
+          end,
+          valid,
+          meshes,
+          peak,
+          checks,
+          cues,
+          glError,
+          contextLost,
+          resumed,
+          changed,
+          alternateRange: alternateFrame.range,
+          closestPoster: nearest,
+          motion: difference(opening, last),
+          seekError: difference(pose, restored),
+          released: { ...renderer.info.memory },
+        }
+      }
+      window.audit = {
+        run,
+        length: fixtures.length,
+        sheet: (vertical, preview) => {
+          const source = (vertical ? portrait : desktop).canvas
+          if (!preview) return source.toDataURL('image/png')
+          const screen = sheet(source.width >> 1, source.height >> 1)
+          screen.imageSmoothingQuality = 'high'
+          screen.drawImage(source, 0, 0, screen.canvas.width, screen.canvas.height)
+          return screen.canvas.toDataURL('image/jpeg', 0.9)
+        },
+        close: () => {
+          environment.dispose()
+          renderer.dispose()
+        },
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "name": "chinesechess3d",
+  "version": "1.0.0",
+  "description": "弈山河 · 3D 中国象棋，浏览器与本地双模式",
+  "scripts": {
+    "dev": "node scripts/serve.mjs --dev",
+    "build": "vue-tsc --noEmit && vite build",
+    "start": "node scripts/serve.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "node tests/browser.mjs",
+    "check:ai": "node tests/ai.mjs",
+    "check:rooms": "node tests/rooms.mjs",
+    "check:films": "node tests/finales.mjs",
+    "check:layout": "node tests/adaptive.mjs",
+    "check:graphics": "node tests/graphics.mjs",
+    "check:immersive": "node tests/immersive.mjs",
+    "check:state": "node tests/continuity.mjs",
+    "check:endgames": "node tests/endgames.mjs",
+    "check:lessons": "node tests/lessons.mjs",
+    "tables": "node scripts/tables.mjs",
+    "openings": "node scripts/openings.mjs",
+    "check:tables": "node scripts/tables.mjs --verify",
+    "pack:windows": "npm run build && pwsh -NoProfile -File scripts/package.ps1",
+    "format": "prettier --write src/**/*.ts src/*.ts src/**/*.vue src/*.vue src/ui/*.css scripts/*.mjs tests/*.mjs tests/*.ts vite.config.ts",
+    "build:pages": "vue-tsc --noEmit && vite build --mode pages && node scripts/audit-pages.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
+    "check:phases": "node tests/film-phases.mjs",
+    "check:gallery": "node tests/gallery.mjs",
+    "check:windows": "pwsh -NoProfile -File scripts/check-windows.ps1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@lucide/vue": "^1.91.0",
+    "jsqr": "^1.4.0",
+    "peerjs": "^1.5.5",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/opentype.js": "^1.3.10",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "opentype.js": "^2.0.2",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vue-tsc": "^3.4.1"
+  }
+}

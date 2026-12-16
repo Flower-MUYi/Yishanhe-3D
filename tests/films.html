@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="icon" href="/seal.svg" />
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        background: #141922;
+        color: #ffc;
+      }
+      .list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      div.cell {
+        position: relative;
+      }
+      img {
+        width: 100%;
+        display: block;
+      }
+      span {
+        position: absolute;
+        left: 3%;
+        top: 4%;
+        font: 16px KaiTi;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="list"></div>
+    <script type="module">
+      import * as T from 'three'
+      import { makeFilm } from '/src/world/film.ts'
+      import { studies } from '/src/game/studies.ts'
+      import { release } from '/src/world/forms.ts'
+      import { studio } from '/src/world/art.ts'
+      import { make } from '/src/game/rules.ts'
+      const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+      const p = new URLSearchParams(location.search)
+      const width = p.get('w') ? +p.get('w') : 720,
+        height = p.get('h') ? +p.get('h') : 430
+      r.setSize(width, height)
+      r.shadowMap.enabled = true
+      r.shadowMap.type = T.PCFShadowMap
+      const env = studio()
+      for (const [index, study] of studies.entries()) {
+        const obj = makeFilm(study, make('b', 0, 4), env, () => {})
+        const time = p.has('t')
+          ? +p.get('t')
+          : [
+              0.49, 0.35, 0.47, 0.52, 0.47, 0.56, 0.54, 0.45, 0.49, 0.45, 0.57, 0.48, 0.55, 0.43, 0.5, 0.55,
+              0.73,
+            ][index]
+        obj.draw(time, width / height)
+        r.render(obj.scene, obj.camera)
+        let cell = document.createElement('div')
+        cell.className = 'cell'
+        let img = document.createElement('img')
+        img.src = r.domElement.toDataURL()
+        let s = document.createElement('span')
+        s.innerText = study.name
+        cell.append(img, s)
+        document.querySelector('.list').append(cell)
+        obj.scene.traverse((o) => {
+          if (o instanceof T.DirectionalLight) o.shadow.dispose()
+        })
+        release(obj.scene)
+        await img.decode()
+      }
+      const title = document.createElement('div')
+      title.style =
+        'background:radial-gradient(ellipse at bottom,#35383a,#11141c);display:grid;place-content:center;text-align:center;line-height:1.8;font:22px KaiTi;letter-spacing:6px'
+      title.innerHTML = '<div style="font-size:39px;margin-bottom:23px;color:#ffcd90">弈山河</div>十七绝杀'
+      document.querySelector('.list').append(title)
+      document.body.dataset.ready = 'true'
+    </script>
+  </body>
+</html>

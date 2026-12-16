@@ -1,0 +1,40 @@
+# Dependencies, generated artifacts and local reports
+node_modules/
+dist/
+dist-pages/
+.test-output/
+.release-check/
+.local/
+runtime/
+release/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.tsbuildinfo
+*.tmp
+*.zip
+*.7z
+*.tar.gz
+*.pck
+
+# Downloaded separately; never publish a packaged native engine or its weights.
+*.exe
+*.nnue
+*.dll
+
+# Personal configuration and editor files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.codex/
+.npmrc

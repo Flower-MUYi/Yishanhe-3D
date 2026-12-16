@@ -1,0 +1,42 @@
+<link rel="icon" href="/seal.svg" />
+<style>
+  @font-face {
+    font-family: Kai;
+    src: url(/kai.otf);
+  }
+  @font-face {
+    font-family: Brush;
+    src: url(/brush.otf);
+  }
+  body {
+    margin: 0;
+    background: #fbefd8 url('/dawn.png') center / cover;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+  #field {
+    position: absolute;
+    inset: 8% 18% 10%;
+    pointer-events: none;
+  }
+</style>
+<canvas></canvas>
+<div id="field"></div>
+<script type="module">
+  import { Stage } from '/src/world/stage.ts'
+  import { line } from '/src/game/match.ts'
+  import { start } from '/src/game/rules.ts'
+  await Promise.all([document.fonts.load('32px Brush'), document.fonts.load('32px Kai')])
+  window.hits = []
+  const s = new Stage(
+    document.querySelector('canvas'),
+    document.querySelector('#field'),
+    { hit: (i) => window.hits.push(i), view() {} },
+    false,
+    'dawn'
+  )
+  s.show(line(start())[0])
+  window.s = s
+</script>

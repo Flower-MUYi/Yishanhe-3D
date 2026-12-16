@@ -1,0 +1,617 @@
+@media (min-width: 1201px) {
+  .room {
+    --inset: clamp(32px, calc((100vw - min(85vh, 59vw)) / 4 - var(--card)/2), 15vw);
+  }
+}
+@media (max-width: 1200px) {
+  .room {
+    --card: clamp(185px, 19vw, 226px);
+    --inset: 2.4vw;
+  }
+  .plaque {
+    width: 100%;
+    padding: 10px;
+    gap: 9px;
+  }
+  .studyMode:not(.folded) #field {
+    right: 305px;
+    left: calc(17.4vw + 12px);
+  }
+  .studyMode .player {
+    width: 15vw;
+  }
+  .studyMode .plaque > svg {
+    display: none;
+  }
+  .studyMode .identity strong {
+    font-size: 15px;
+  }
+  .studyMode .identity small {
+    font-size: 11px;
+  }
+  .identity strong {
+    font-size: 16px;
+  }
+  .studyMode .portrait {
+    font-size: 21px;
+    width: 36px;
+  }
+  .side {
+    padding: 16px;
+  }
+  .ledger-row {
+    grid-template-columns: 21px 1fr 1fr;
+  }
+  .ledger-row button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 650px) {
+  .room {
+    --header: 53px;
+    --bottom: 65px;
+  }
+  .side {
+    padding: 14px;
+  }
+  .status {
+    font-size: 25px;
+    padding-top: 9px;
+  }
+  .scrolldiv {
+    margin: 12px 0;
+  }
+  .side-actions button {
+    min-height: 37px;
+  }
+  .empty,
+  .ledger.slim {
+    height: 80px;
+  }
+  .plaque {
+    min-height: 64px;
+    padding: 8px;
+  }
+  .portrait {
+    width: 42px;
+    font-size: 25px;
+  }
+  .dock {
+    padding: 5px 8px;
+  }
+  .turn .portrait:after {
+    width: 8px;
+    height: 8px;
+  }
+  .study-note {
+    line-height: 1.5;
+    font-size: 13px;
+  }
+  .study-note .text {
+    margin: 6px 0;
+  }
+}
+.mobile {
+  --header: clamp(84px, 12vh, 126px);
+  --bottom: clamp(104px, 15vh, 161px);
+  --inset: 4vw;
+  --sideSpace: max(7px, calc((100vw - 78dvh) / 2));
+  --marginTop: max(0px, calc((100dvh - var(--bottom) - var(--header) - 100vw - 124px) / 2));
+}
+.mobile .wall {
+  background-position: 20% 50%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.mobile .wall:after {
+  background: linear-gradient(#fff4ddbf, transparent 24%, transparent 74%, #ffeddba3);
+}
+.mobile.dusk .wall:after,
+.mobile.moon .wall:after {
+  background: linear-gradient(#06101890, transparent 24%, transparent 74%, #0d1d2d8a);
+}
+.mobile header {
+  height: 51px;
+  padding: 0 var(--inset);
+}
+.mobile .brand img {
+  width: 28px;
+}
+.mobile .brand span {
+  font-size: 28px;
+}
+.mobile .brand small {
+  font-size: 11px;
+}
+.mobile .utility {
+  gap: 0;
+}
+.mobile nav {
+  top: 50px;
+  gap: 0;
+  justify-content: space-around;
+  width: min(96%, 560px);
+  text-shadow:
+    0 0 7px var(--back),
+    0 0 16px var(--back),
+    0 1px 3px var(--back);
+}
+.mobile nav button {
+  font-size: 16px;
+  opacity: 1;
+  padding: 8px 5px;
+}
+.mobile nav .active:before {
+  bottom: 1px;
+}
+.mobile .wide,
+.mobile .side {
+  display: none;
+}
+.mobile #field {
+  inset: calc(var(--header) + 55px) 5px calc(var(--bottom) + 58px);
+}
+.mobile .player {
+  width: auto;
+  left: max(4vw, calc(50vw - 33vh));
+  align-items: flex-start;
+  gap: 7px;
+  flex-direction: row;
+  pointer-events: none;
+  max-width: 90vw;
+}
+.mobile .player.upper {
+  top: calc(var(--header) + var(--marginTop));
+}
+.mobile .player.lower {
+  bottom: calc(var(--bottom) + var(--marginTop));
+}
+.mobile .player .plaque {
+  width: auto;
+  min-height: 40px;
+  gap: 8px;
+  padding: 5px 10px;
+  pointer-events: auto;
+  border-radius: 9px;
+}
+.mobile .plaque > svg {
+  width: 12px;
+}
+.mobile .portrait {
+  width: 31px;
+  font-size: 18px;
+}
+.mobile .identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mobile .identity strong {
+  font-size: 14px;
+}
+.mobile .identity small {
+  font-size: 11px;
+}
+.mobile .turn .portrait:after {
+  width: 6px;
+  height: 6px;
+}
+.mobile .loot {
+  align-self: center;
+  gap: 3px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  min-height: 0;
+}
+.mobile .compact-info {
+  position: absolute;
+  inset: calc(var(--header) + var(--marginTop)) max(4vw, calc(50vw - 33vh))
+    calc(var(--bottom) + var(--marginTop)) auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.mobile .compact-info button {
+  background: #fef6e2e8;
+  backdrop-filter: blur(11px);
+  padding: 0 12px;
+  border-radius: 10px;
+  min-height: 41px;
+  pointer-events: auto;
+  box-shadow: 0 2px 9px #52380f27;
+  font: 600 15px var(--serif);
+}
+.mobile .dot {
+  width: 8px;
+  height: 8px;
+}
+.mobile .quick {
+  display: flex;
+  position: absolute;
+  bottom: calc(var(--bottom) - 55px);
+  left: 50%;
+  translate: -50% 0;
+  width: min(92%, 470px);
+  gap: 10px;
+}
+.mobile .quick button {
+  flex: 1;
+  font-size: 14px;
+  min-height: 39px;
+}
+.mobile .quick button.secondary {
+  background: #f7f1e3ef;
+}
+.mobile .dock {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: min(96%, 548px);
+  padding: 5px 2px;
+  border-radius: 13px;
+}
+.mobile .dock button {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  font-size: 12px;
+  gap: 4px;
+  height: 45px;
+}
+.mobile .dock button svg {
+  width: 20px;
+}
+.mobile .recenter {
+  bottom: var(--bottom);
+  z-index: 5;
+}
+.mobile .hintbox,
+.mobile .thinking,
+.mobile .condition {
+  bottom: calc(var(--bottom) + 59px);
+  font-size: 12px;
+  z-index: 5;
+}
+.mobile .condition {
+  top: auto;
+}
+.mobile.studyMode #field {
+  inset: calc(var(--header) + 2px) 4px 246px;
+}
+.mobile.studyMode.folded #field {
+  bottom: 80px;
+}
+.mobile.studyMode .player {
+  display: none;
+}
+.mobile .study-panel {
+  width: min(94%, 495px);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  top: auto;
+  transform: translateX(-50%);
+  padding: 10px 15px 13px;
+  max-height: 240px;
+}
+.mobile .study-head strong {
+  font-size: 16px;
+}
+.mobile .editor-pieces {
+  margin: 6px 0;
+}
+.mobile .editor-pieces button {
+  width: 30px;
+  font-size: 17px;
+}
+.mobile .edit-tools,
+.mobile .edit-actions {
+  margin-top: 6px;
+}
+.mobile .edit-tools button,
+.mobile .edit-actions button {
+  min-height: 31px;
+  font-size: 13px;
+}
+.mobile .fen textarea {
+  height: 32px;
+}
+.mobile .study-panel .ledger {
+  margin: 0;
+  min-height: 36px;
+}
+.mobile .trial {
+  padding-top: 2px;
+  margin: 0;
+}
+.mobile .trial .text {
+  min-height: 25px;
+}
+.mobile .transport {
+  padding: 0;
+}
+.mobile .transport .primary {
+  min-height: 34px;
+  width: 34px;
+}
+.mobile .transport button {
+  height: 32px;
+}
+.mobile .study-panel:has(.fen) {
+  max-height: 270px;
+}
+.mobile.studyMode:has(.fen) #field {
+  bottom: 280px;
+}
+.mobile .study-panel .ledger-row {
+  grid-template-columns: 29px 1fr 1fr;
+}
+.mobile .study-panel .ledger-row button {
+  font-size: 15px;
+}
+.mobile .pulsing {
+  animation: none;
+}
+@media (max-width: 590px) {
+  .brand small {
+    display: none;
+  }
+  .scrim {
+    padding: 11px;
+  }
+  .dialog {
+    padding: 20px 18px;
+    max-height: 95dvh;
+  }
+  .dialog h2 {
+    font-size: 20px;
+  }
+  .dialog h3 {
+    margin: 13px 0 9px;
+    font-size: 15px;
+  }
+  .dialog p,
+  .dialog .setting {
+    font-size: 14px;
+  }
+  .dialog .setting {
+    min-height: 53px;
+  }
+  .setting small {
+    font-size: 11px;
+  }
+  .dialog .choices button {
+    gap: 5px;
+    padding: 0 6px;
+  }
+  .dialog .choices button b {
+    font-size: 15px;
+  }
+  .actions button.primary,
+  .actions button.secondary {
+    font-size: 14px;
+    padding: 0 5px;
+  }
+  .studies {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .studies b {
+    font-size: 15px;
+  }
+  .studies button {
+    min-height: 43px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .social {
+    font-size: 13px;
+    gap: 13px;
+  }
+  .tools button {
+    font-size: 12px;
+  }
+  .toast {
+    width: max-content;
+  }
+  .mobile .loot {
+    max-width: 26vw;
+    line-height: 1.15;
+  }
+  .modal-end blockquote {
+    font-size: 16px;
+  }
+  .mobile .identity small {
+    font-size: 0;
+  }
+  .mobile .plaque .player-sep {
+    padding: 0;
+  }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .mobile {
+    --header: 87px;
+    --bottom: 111px;
+  }
+  .mobile .quick {
+    bottom: calc(var(--bottom) - 44px);
+  }
+  .mobile .quick button {
+    min-height: 33px;
+  }
+  .mobile .dock {
+    bottom: 6px;
+    padding: 2px;
+  }
+  .mobile .player .plaque {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+  .mobile .portrait {
+    width: 27px;
+    font-size: 16px;
+  }
+  .mobile #field {
+    inset: calc(var(--header) + 40px) 4px calc(var(--bottom) + 39px);
+  }
+  .mobile .compact-info button {
+    min-height: 34px;
+  }
+  .mobile header {
+    height: 44px;
+  }
+  .mobile nav {
+    top: 42px;
+  }
+}
+.compact {
+  --header: 41px;
+  --bottom: 43px;
+  --card: 135px;
+  --inset: 1.6vw;
+}
+.compact .wall {
+  background-position: center;
+}
+.compact header {
+  height: 39px;
+  padding: 0 2vw;
+}
+.compact .brand img {
+  width: 23px;
+}
+.compact .brand span {
+  font-size: 23px;
+}
+.compact .brand small,
+.compact .wide,
+.compact .side,
+.compact .player .identity small,
+.compact .loot,
+.compact .plaque > svg,
+.compact .utility button:first-child {
+  display: none;
+}
+.compact nav {
+  top: 1px;
+  width: auto;
+  gap: 15px;
+  justify-content: center;
+}
+.compact nav button {
+  font-size: 13px;
+  padding: 7px 1px;
+}
+.compact .utility {
+  height: 30px;
+}
+.compact .icon {
+  height: 29px;
+  width: 30px;
+  font-size: 13px;
+}
+.compact #field {
+  inset: 39px 19vw 46px;
+}
+.compact .dock {
+  bottom: 4px;
+  padding: 3px 6px;
+  width: auto;
+  gap: 0;
+}
+.compact .dock button {
+  flex-direction: row;
+  min-width: 60px;
+  font-size: 12px;
+  height: 28px;
+  gap: 4px;
+}
+.compact .dock button svg {
+  width: 15px;
+}
+.compact .player {
+  left: 1.4vw;
+  width: 16vw;
+}
+.compact .player .plaque {
+  gap: 7px;
+  padding: 6px;
+  min-height: 40px;
+  width: 100%;
+}
+.compact .identity strong {
+  font-size: 13px;
+}
+.compact .portrait {
+  width: 27px;
+  font-size: 16px;
+}
+.compact .turn .portrait:after {
+  display: none;
+}
+.compact .player.upper {
+  top: 14%;
+}
+.compact .player.lower {
+  bottom: 15%;
+}
+.compact .compact-info,
+.compact .quick {
+  position: absolute;
+  inset: 24% 1.4vw auto auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  translate: 0;
+  width: 16vw;
+  pointer-events: auto;
+}
+.compact .compact-info button,
+.compact .quick button {
+  min-height: 32px;
+  border-radius: 7px;
+  padding: 6px 4px;
+  background-color: #fff6dfed;
+  box-shadow: 0 2px 11px #090c0b1f;
+  font-size: 12px;
+  width: 100%;
+}
+.compact .quick {
+  top: auto;
+  bottom: 24%;
+}
+.compact .dot {
+  width: 6px;
+  height: 6px;
+}
+.compact .study-panel {
+  inset: 50% 2vw auto auto;
+  width: 236px;
+  max-height: 87vh;
+  transform: translateY(-50%);
+  padding: 10px;
+  overflow: auto;
+}
+.compact.studyMode:not(.folded) #field {
+  inset: 39px 256px 7px 10px;
+}
+.compact .study-head strong {
+  font-size: 14px;
+}
+.compact.studyMode .player {
+  display: none;
+}
+.compact .editor-pieces button {
+  width: 25px;
+  font-size: 16px;
+}
+.compact .editor-pieces {
+  margin: 6px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

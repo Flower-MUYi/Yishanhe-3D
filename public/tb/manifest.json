@@ -1,0 +1,766 @@
+{
+  "schema": 1,
+  "positions": 25804808,
+  "tables": {
+    "k": {
+      "key": "k",
+      "size": 162,
+      "valid": 108,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 108,
+      "longest": 0,
+      "hash": "289e28f65a4d63fd87455ca11bc5ffa9be0bae48e502ea6322b3e73a39c7f793"
+    },
+    "r": {
+      "key": "r",
+      "size": 14580,
+      "valid": 8748,
+      "wins": 3834,
+      "losses": 4806,
+      "unresolved": 108,
+      "longest": 4,
+      "hash": "16a36799a2cecf5743b8411cc4167924dd6054f67ef6d6224f3aa5046e00e29d"
+    },
+    "n": {
+      "key": "n",
+      "size": 14580,
+      "valid": 9504,
+      "wins": 4590,
+      "losses": 4806,
+      "unresolved": 108,
+      "longest": 14,
+      "hash": "b4e0b369909a29e3c548b8cb3be98af0fa9911caade4dbfba8878faedcb8592f"
+    },
+    "b": {
+      "key": "b",
+      "size": 1134,
+      "valid": 756,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 756,
+      "longest": 0,
+      "hash": "6faedd440a624d95cc78ef9e68cb39176a83ee182e983760a743d057be46e27d"
+    },
+    "a": {
+      "key": "a",
+      "size": 810,
+      "valid": 510,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 510,
+      "longest": 0,
+      "hash": "c20d7bca3b6d59c034efe1809a578a7520b35cb26bbc024ac7ddeab0a12b75f3"
+    },
+    "c": {
+      "key": "c",
+      "size": 14580,
+      "valid": 9828,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 9828,
+      "longest": 0,
+      "hash": "63865fd29fd9f8f36f5ac63812cb823250b5a709c35ff0e1d2a532476ab7bd52"
+    },
+    "p": {
+      "key": "p",
+      "size": 8910,
+      "valid": 5841,
+      "wins": 2394,
+      "losses": 2469,
+      "unresolved": 978,
+      "longest": 20,
+      "hash": "3dccd433b62351ac4742d55322183ba449b437c934d4fed06b87cc7127abb30b"
+    },
+    "srr": {
+      "key": "srr",
+      "size": 1312200,
+      "valid": 354573,
+      "wins": 134190,
+      "losses": 220383,
+      "unresolved": 0,
+      "longest": 4,
+      "hash": "3cf8da83bbdec8a7a9241a19e2819d545dd3f44a8aa818d363f7d59b73c667cd"
+    },
+    "drr": {
+      "key": "drr",
+      "size": 1312200,
+      "valid": 696042,
+      "wins": 279342,
+      "losses": 28800,
+      "unresolved": 387900,
+      "longest": 10,
+      "hash": "6132b4dd4ea7db0377501ecb9ee6e5e9e21f73b8de81ac007b2561bc1ecc6c46"
+    },
+    "srn": {
+      "key": "srn",
+      "size": 1312200,
+      "valid": 766431,
+      "wins": 325665,
+      "losses": 440766,
+      "unresolved": 0,
+      "longest": 14,
+      "hash": "0c0d85c2d73db2d7bed50c774130cba8c8131082ce1a96544ea9b33d7ff21ce3"
+    },
+    "drn": {
+      "key": "drn",
+      "size": 1312200,
+      "valid": 759987,
+      "wins": 383787,
+      "losses": 371788,
+      "unresolved": 4412,
+      "longest": 26,
+      "hash": "4b6c8395a9edb2bbe1c07a87cced00dae817113384a9256a022546e3b181fdf1"
+    },
+    "srb": {
+      "key": "srb",
+      "size": 102060,
+      "valid": 60498,
+      "wins": 26532,
+      "losses": 33186,
+      "unresolved": 780,
+      "longest": 6,
+      "hash": "722fa1612ea6c5d3f087c7073454c4b9ba0c46407eb89a148c5297f8327babc1"
+    },
+    "drb": {
+      "key": "drb",
+      "size": 102060,
+      "valid": 60774,
+      "wins": 26808,
+      "losses": 32436,
+      "unresolved": 1530,
+      "longest": 12,
+      "hash": "91abd44a0f47b0265a4613733237babccf5fa7447965713d5bc0e4684d8d59d2"
+    },
+    "sra": {
+      "key": "sra",
+      "size": 72900,
+      "valid": 40878,
+      "wins": 18072,
+      "losses": 22274,
+      "unresolved": 532,
+      "longest": 6,
+      "hash": "f9ef6304ef10e2c11a7dee1771b58d17bd34e7390fae6b0e4a45144ebaf6beba"
+    },
+    "dra": {
+      "key": "dra",
+      "size": 72900,
+      "valid": 41313,
+      "wins": 18507,
+      "losses": 22074,
+      "unresolved": 732,
+      "longest": 10,
+      "hash": "09916595dbbf90d468d920220f3acf14125f3df07efbc60350da223a97d447d2"
+    },
+    "src": {
+      "key": "src",
+      "size": 1312200,
+      "valid": 788787,
+      "wins": 348021,
+      "losses": 430740,
+      "unresolved": 10026,
+      "longest": 6,
+      "hash": "1553e07c97bdfc0470e613f119c05055f19fa7d82edee8daf498d735081d0376"
+    },
+    "drc": {
+      "key": "drc",
+      "size": 1312200,
+      "valid": 786132,
+      "wins": 348021,
+      "losses": 423315,
+      "unresolved": 14796,
+      "longest": 16,
+      "hash": "05ab4d3b3bf76809ff44ef4486c259e3cd1b5cd11f2cfa49722ebfcff0a85a7d"
+    },
+    "srp": {
+      "key": "srp",
+      "size": 801900,
+      "valid": 470340,
+      "wins": 199899,
+      "losses": 269577,
+      "unresolved": 864,
+      "longest": 20,
+      "hash": "f3d3a6a49bf0673f0660916b35c289f024c9a383a38a437c2cbaa7956ceab27b"
+    },
+    "drp": {
+      "key": "drp",
+      "size": 801900,
+      "valid": 466200,
+      "wins": 222552,
+      "losses": 241398,
+      "unresolved": 2250,
+      "longest": 21,
+      "hash": "0cb1fda7e47ca83aced6e7640557be40d08cb003da2e67eac4204b6387c76c0c"
+    },
+    "snn": {
+      "key": "snn",
+      "size": 1312200,
+      "valid": 412848,
+      "wins": 192465,
+      "losses": 220383,
+      "unresolved": 0,
+      "longest": 14,
+      "hash": "8907df93884cb83398ddfe5ca80ed8a389571dde58df721e4bfd9e24f5366e01"
+    },
+    "dnn": {
+      "key": "dnn",
+      "size": 1312200,
+      "valid": 823932,
+      "wins": 81228,
+      "losses": 6686,
+      "unresolved": 736018,
+      "longest": 24,
+      "hash": "4813d2b8d1d148b0804c12165e469db1721a97bcffe7d8f28c74531a46bc028e"
+    },
+    "snb": {
+      "key": "snb",
+      "size": 102060,
+      "valid": 65664,
+      "wins": 31698,
+      "losses": 33186,
+      "unresolved": 780,
+      "longest": 14,
+      "hash": "7442633a61fc8465ad6cd1d5a356c79a630db3e680c2ed150b1c8af48e178f84"
+    },
+    "dnb": {
+      "key": "dnb",
+      "size": 102060,
+      "valid": 65766,
+      "wins": 7668,
+      "losses": 2062,
+      "unresolved": 56036,
+      "longest": 31,
+      "hash": "9b1f61a5a8b8ce6c9109dcbc74e6465e367e1a4cd28f19b64d7b21b709f599bf"
+    },
+    "sna": {
+      "key": "sna",
+      "size": 72900,
+      "valid": 44082,
+      "wins": 21276,
+      "losses": 22274,
+      "unresolved": 532,
+      "longest": 14,
+      "hash": "0ac62ab75e3838cfe998d6455e2655bda025a4af6c2344baf14b70c6e6e06f43"
+    },
+    "dna": {
+      "key": "dna",
+      "size": 72900,
+      "valid": 44232,
+      "wins": 21366,
+      "losses": 21990,
+      "unresolved": 876,
+      "longest": 38,
+      "hash": "755020673150c963401ebf7d87b6581acf3a07328915ec36f7671c962f5fbbc1"
+    },
+    "snc": {
+      "key": "snc",
+      "size": 1312200,
+      "valid": 850077,
+      "wins": 409311,
+      "losses": 430740,
+      "unresolved": 10026,
+      "longest": 14,
+      "hash": "0dc7d9170f1e0519c59113dfe7328281c1f255d08b826f931b0d7d53931bb1b2"
+    },
+    "dnc": {
+      "key": "dnc",
+      "size": 1312200,
+      "valid": 850077,
+      "wins": 38688,
+      "losses": 1652,
+      "unresolved": 809737,
+      "longest": 17,
+      "hash": "ae95b389f5bdd12fcdb88ff40d1b935e1b2b26c6f5d6baacca9ff6423da5c626"
+    },
+    "snp": {
+      "key": "snp",
+      "size": 801900,
+      "valid": 507843,
+      "wins": 237402,
+      "losses": 269577,
+      "unresolved": 864,
+      "longest": 20,
+      "hash": "a721e267cc48fc1dc334860dc46973e3d0b5e4776651149fd0931e800933946e"
+    },
+    "dnp": {
+      "key": "dnp",
+      "size": 801900,
+      "valid": 506133,
+      "wins": 53410,
+      "losses": 8302,
+      "unresolved": 444421,
+      "longest": 41,
+      "hash": "fd0a3cf6300a75eef782c1c829466042fd9ce053527acd4153b533fa33bda07f"
+    },
+    "sbb": {
+      "key": "sbb",
+      "size": 7938,
+      "valid": 2268,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 2268,
+      "longest": 0,
+      "hash": "3f8c7791f7c8e1d2d17840c5fa21c2f0a27c939376d24d9c8432610aba05d925"
+    },
+    "dbb": {
+      "key": "dbb",
+      "size": 7938,
+      "valid": 5276,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 5276,
+      "longest": 0,
+      "hash": "2719864036a9802fbc517459ea929f03c89b2ccd4745c0561dfa0de860b12790"
+    },
+    "sba": {
+      "key": "sba",
+      "size": 5670,
+      "valid": 3558,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 3558,
+      "longest": 0,
+      "hash": "5aa25095a1967755cf564b2ab6ea24837b16f2cab1f3a8af741d81d63641f793"
+    },
+    "dba": {
+      "key": "dba",
+      "size": 5670,
+      "valid": 3568,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 3568,
+      "longest": 0,
+      "hash": "55786370c25e9c7e46a3297eb5b46636c25c08ac184065498161fc09d5513c9d"
+    },
+    "sbc": {
+      "key": "sbc",
+      "size": 102060,
+      "valid": 67893,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 67893,
+      "longest": 0,
+      "hash": "61319754137536e5acf2c60f0b56ffa8a0ddc3a0274464ec34002a403c0eef47"
+    },
+    "dbc": {
+      "key": "dbc",
+      "size": 102060,
+      "valid": 67698,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 67698,
+      "longest": 0,
+      "hash": "5be35bfe1161fd6543484a91446e30851665acf998693fcd167df99351340300"
+    },
+    "sbp": {
+      "key": "sbp",
+      "size": 62370,
+      "valid": 40590,
+      "wins": 16614,
+      "losses": 17114,
+      "unresolved": 6862,
+      "longest": 20,
+      "hash": "d23247c8b405a83873bb034f5a0a88d838a8a5cfe2f6fb367b8834510ef53a87"
+    },
+    "dbp": {
+      "key": "dbp",
+      "size": 62370,
+      "valid": 40083,
+      "wins": 684,
+      "losses": 12,
+      "unresolved": 39387,
+      "longest": 13,
+      "hash": "3fbc86b49694f08462c69c2d26550045c8e30bdd337d0723b9554d3a69983524"
+    },
+    "saa": {
+      "key": "saa",
+      "size": 4050,
+      "valid": 948,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 948,
+      "longest": 0,
+      "hash": "163e4286cfe3ba50c2a517f92d16a2d2d283cf3925b8e21f1ac314c2cf05108f"
+    },
+    "daa": {
+      "key": "daa",
+      "size": 4050,
+      "valid": 2378,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 2378,
+      "longest": 0,
+      "hash": "48ed99f372181fc905986a30c3498b95d0d73038c3f806ed467284126063b4fd"
+    },
+    "sac": {
+      "key": "sac",
+      "size": 72900,
+      "valid": 45516,
+      "wins": 22710,
+      "losses": 22274,
+      "unresolved": 532,
+      "longest": 18,
+      "hash": "5897753bfb2c35113ae6c370f5c54136eec6f5c58fa0391d1c72a2fa33f90948"
+    },
+    "dac": {
+      "key": "dac",
+      "size": 72900,
+      "valid": 45120,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 45120,
+      "longest": 0,
+      "hash": "e1a34e0ed365ee95335bd97cb04605aff100a8a081e7345b498aa0f8d90d2b7a"
+    },
+    "sap": {
+      "key": "sap",
+      "size": 44550,
+      "valid": 27456,
+      "wins": 11253,
+      "losses": 11570,
+      "unresolved": 4633,
+      "longest": 22,
+      "hash": "f823ed20bfc48b997643b41d32b7a8a1b0c3f34f9f0ef002278b306c13700c52"
+    },
+    "dap": {
+      "key": "dap",
+      "size": 44550,
+      "valid": 26991,
+      "wins": 1104,
+      "losses": 363,
+      "unresolved": 25524,
+      "longest": 13,
+      "hash": "1519910dec5d84f86d850473656ab058cddc89f147eef44f93628b534861fc4c"
+    },
+    "scc": {
+      "key": "scc",
+      "size": 1312200,
+      "valid": 438111,
+      "wins": 217662,
+      "losses": 210387,
+      "unresolved": 10062,
+      "longest": 14,
+      "hash": "089a693ab50d9737f9590bcdaaeaab15e85e0fc9002e4dbbc3e6eb95184dff0b"
+    },
+    "dcc": {
+      "key": "dcc",
+      "size": 1312200,
+      "valid": 876222,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 876222,
+      "longest": 0,
+      "hash": "46021bb158e39a75125b930cc7ebbe7896f03a65f7115b917f5e3ef51202d67d"
+    },
+    "scp": {
+      "key": "scp",
+      "size": 801900,
+      "valid": 522774,
+      "wins": 213654,
+      "losses": 221142,
+      "unresolved": 87978,
+      "longest": 20,
+      "hash": "061b46c9d25e5ebb528f953690b52348163db2824b06668272752a74bc53ae8e"
+    },
+    "dcp": {
+      "key": "dcp",
+      "size": 801900,
+      "valid": 523224,
+      "wins": 10278,
+      "losses": 282,
+      "unresolved": 512664,
+      "longest": 21,
+      "hash": "4630ad48ed614b56b69e08643b59f139b42ca74e6b3dfaed999300e633c32929"
+    },
+    "spp": {
+      "key": "spp",
+      "size": 490050,
+      "valid": 154737,
+      "wins": 70803,
+      "losses": 79884,
+      "unresolved": 4050,
+      "longest": 20,
+      "hash": "5d884110128d875452fce9bbbbefb71fab25bed102f18369959356a8d7184ef2"
+    },
+    "dpp": {
+      "key": "dpp",
+      "size": 490050,
+      "valid": 312516,
+      "wins": 13362,
+      "losses": 172,
+      "unresolved": 298982,
+      "longest": 21,
+      "hash": "16f9beb32c11640fd333b5ea69a9ed93c44087b583b06f72a9adeee0632a0329"
+    },
+    "xkabb": {
+      "key": "xkabb",
+      "size": 17010,
+      "valid": 10638,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 10638,
+      "longest": 0,
+      "hash": "3603c880b7039bf9762d0e133f083c95bfae52f1c271c2986a22acbbe2eda6d4"
+    },
+    "xkaab": {
+      "key": "xkaab",
+      "size": 11340,
+      "valid": 6588,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 6588,
+      "longest": 0,
+      "hash": "d870fe6198ddec4944fea3eb4c5efdbd5e2a59ead32837ccf59d9b9c097196b2"
+    },
+    "xrbb": {
+      "key": "xrbb",
+      "size": 306180,
+      "valid": 180930,
+      "wins": 80328,
+      "losses": 94962,
+      "unresolved": 5640,
+      "longest": 24,
+      "hash": "76fb84a5b830e1ff2b63fd055d4b779b9017279dde903891ebf35738b84868d9"
+    },
+    "xrab": {
+      "key": "xrab",
+      "size": 510300,
+      "valid": 285774,
+      "wins": 128664,
+      "losses": 148410,
+      "unresolved": 8700,
+      "longest": 16,
+      "hash": "56bb02c57beda915a73f0ae312342c66a0b64340f91abaf7a96a028e7d1b81f9"
+    },
+    "xraa": {
+      "key": "xraa",
+      "size": 145800,
+      "valid": 76836,
+      "wins": 35166,
+      "losses": 40368,
+      "unresolved": 1302,
+      "longest": 20,
+      "hash": "b816de091ac54f81e72dba51a8c19640aff548ef9d24bf6b8c0ea1e9e6a10185"
+    },
+    "xnbb": {
+      "key": "xnbb",
+      "size": 306180,
+      "valid": 195018,
+      "wins": 444,
+      "losses": 0,
+      "unresolved": 194574,
+      "longest": 29,
+      "hash": "9f2a997d2f5856f2d22f4e5da78ba11af34cb2515767fa224d9405af7436fec5"
+    },
+    "xnab": {
+      "key": "xnab",
+      "size": 510300,
+      "valid": 305052,
+      "wins": 13428,
+      "losses": 972,
+      "unresolved": 290652,
+      "longest": 43,
+      "hash": "fbe5d5e0a67e0e30cc1f0080ed16b00c8c2d4506a139e80292c532e5cadde1eb"
+    },
+    "xnaa": {
+      "key": "xnaa",
+      "size": 145800,
+      "valid": 81030,
+      "wins": 2859,
+      "losses": 249,
+      "unresolved": 77922,
+      "longest": 43,
+      "hash": "2d2f3ec63d560f6dd44dae51f086810f9b307e618c90277d4e72713ceba9b100"
+    },
+    "xcbb": {
+      "key": "xcbb",
+      "size": 306180,
+      "valid": 199800,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 199800,
+      "longest": 0,
+      "hash": "90f9bdccb71a2e49f6403b50e09835d3e8b308d1c262f55387403228bfa75294"
+    },
+    "xcab": {
+      "key": "xcab",
+      "size": 510300,
+      "valid": 310098,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 310098,
+      "longest": 0,
+      "hash": "4344d354beba8a2a8f1b72908056726baf8ad1367df9437041fe350b5b003648"
+    },
+    "xcaa": {
+      "key": "xcaa",
+      "size": 145800,
+      "valid": 81498,
+      "wins": 1968,
+      "losses": 228,
+      "unresolved": 79302,
+      "longest": 1,
+      "hash": "da75922da554c2c134b5b712748e93d838d4aa0edd3ce127fccaf98e96fe9c65"
+    },
+    "xpbb": {
+      "key": "xpbb",
+      "size": 187110,
+      "valid": 117837,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 117837,
+      "longest": 0,
+      "hash": "acb420660337344b7bfadacc6d67d301667ebfcf56151e7949a3c647e9e7d1ac"
+    },
+    "xpab": {
+      "key": "xpab",
+      "size": 311850,
+      "valid": 184548,
+      "wins": 204,
+      "losses": 6,
+      "unresolved": 184338,
+      "longest": 9,
+      "hash": "accbcccf6d4836acbe98ffa0f900f4de7c63f10c4fab5c20ef15b3a81867ef35"
+    },
+    "xpaa": {
+      "key": "xpaa",
+      "size": 89100,
+      "valid": 49122,
+      "wins": 264,
+      "losses": 36,
+      "unresolved": 48822,
+      "longest": 13,
+      "hash": "84f54be952ef5840b65e9a168190c7ea8f05ece51913265247b4c1122b41cdea"
+    },
+    "xkaabb": {
+      "key": "xkaabb",
+      "size": 34020,
+      "valid": 19620,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 19620,
+      "longest": 0,
+      "hash": "d611b3f5df9bcc84f467fee10f1c14d44b9918c9f29b55a9d591e88add9325b8"
+    },
+    "xrabb": {
+      "key": "xrabb",
+      "size": 1530900,
+      "valid": 847113,
+      "wins": 383343,
+      "losses": 432954,
+      "unresolved": 30816,
+      "longest": 36,
+      "hash": "8d6a51dc6cc38d7bcc6dcc035e0acf6b7c887ea495968093c227102a9edf31bf"
+    },
+    "xraab": {
+      "key": "xraab",
+      "size": 1020600,
+      "valid": 528936,
+      "wins": 242988,
+      "losses": 270252,
+      "unresolved": 15696,
+      "longest": 32,
+      "hash": "2ac8ccdf982535879018ba65f2cd63e55d31d9feceeffd7f60a4d247a78a4d45"
+    },
+    "xnabb": {
+      "key": "xnabb",
+      "size": 1530900,
+      "valid": 901530,
+      "wins": 246,
+      "losses": 6,
+      "unresolved": 901278,
+      "longest": 35,
+      "hash": "1ec6994da06add2b9b1f81aae2d2cd580ce4bbda8620b0c18206b9fff3ae2025"
+    },
+    "xnaab": {
+      "key": "xnaab",
+      "size": 1020600,
+      "valid": 556656,
+      "wins": 2316,
+      "losses": 414,
+      "unresolved": 553926,
+      "longest": 43,
+      "hash": "f6bfe0db834f66fe42deb7ed0cef44dc23b662c7a11e5633abcded31f290be7d"
+    },
+    "xcabb": {
+      "key": "xcabb",
+      "size": 1530900,
+      "valid": 913134,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 913134,
+      "longest": 0,
+      "hash": "dab02c660d34476a4335d537c8778a105aafc0995c0e31b6b1f74ea45c31d988"
+    },
+    "xcaab": {
+      "key": "xcaab",
+      "size": 1020600,
+      "valid": 558576,
+      "wins": 9702,
+      "losses": 1236,
+      "unresolved": 547638,
+      "longest": 1,
+      "hash": "c9a8d9868b2a583a095b993e7f98b2081e1d674b42fcc637e68f33f81cb13e2c"
+    },
+    "xpabb": {
+      "key": "xpabb",
+      "size": 935550,
+      "valid": 540549,
+      "wins": 0,
+      "losses": 0,
+      "unresolved": 540549,
+      "longest": 0,
+      "hash": "e8d7533c8e6a5f6623076b50010b19b44c753b014c86e074d538a53c249cd81a"
+    },
+    "xpaab": {
+      "key": "xpaab",
+      "size": 623700,
+      "valid": 334458,
+      "wins": 210,
+      "losses": 72,
+      "unresolved": 334176,
+      "longest": 13,
+      "hash": "6225abd081db6fb6d1510f0b44197a18b212a4cb3b612618f311b861c2914d74"
+    },
+    "xraabb": {
+      "key": "xraabb",
+      "size": 3061800,
+      "valid": 1560294,
+      "wins": 590094,
+      "losses": 432474,
+      "unresolved": 537726,
+      "longest": 64,
+      "hash": "a4d9da14dfdbe635e9d8057a5fb777e82b44389f3ef85804069b907f50255be7"
+    },
+    "xnaabb": {
+      "key": "xnaabb",
+      "size": 3061800,
+      "valid": 1638612,
+      "wins": 4044,
+      "losses": 1026,
+      "unresolved": 1633542,
+      "longest": 1,
+      "hash": "bfe94c8817c69dc4f3451c6c460f55c8b49eb124346aaa97fc30e9bca24877cb"
+    },
+    "xcaabb": {
+      "key": "xcaabb",
+      "size": 3061800,
+      "valid": 1640256,
+      "wins": 23322,
+      "losses": 3114,
+      "unresolved": 1613820,
+      "longest": 1,
+      "hash": "c0afdebb284b0578ded85d98ab4ba9d9ed2a3b5498fa685286b402032d32f2f2"
+    },
+    "xpaabb": {
+      "key": "xpaabb",
+      "size": 1871100,
+      "valid": 975474,
+      "wins": 450,
+      "losses": 180,
+      "unresolved": 974844,
+      "longest": 1,
+      "hash": "c15a33df4523f6593b2f89d752eb0076dca16feca2ea6da675fe4c9ff9a60255"
+    }
+  }
+}
