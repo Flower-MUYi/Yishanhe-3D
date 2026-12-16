@@ -1,4 +1,5 @@
 import type { Side } from './game/rules'
+import { soundPassage } from './world/renewed/directorSound'
 export class Sound {
   enabled = true
   private ctx?: AudioContext
@@ -11,6 +12,7 @@ export class Sound {
     limiter.connect(c.destination)
   }
   private output?: GainNode
+  private passages = new Set<() => void>()
   private active = new Set<AudioScheduledSourceNode>()
   unlock() {
     if (!this.enabled || !window.AudioContext) return
@@ -31,6 +33,7 @@ export class Sound {
       } catch {}
     }
     this.active.clear()
+    for (const stop of [...this.passages]) stop()
   }
   private source(
     o: AudioScheduledSourceNode,
@@ -127,42 +130,34 @@ export class Sound {
     this.drum()
     for (const f of [392, 581, 921]) this.tone(f * 1.05, f, 0.96, 0.18, 0.1, 'triangle')
   }
-  finale(kind: string, phase: number) {
-    const water = ['lotus', 'net', 'octagon'].includes(kind)
-    if (!phase) {
-      this.noise(water ? 1700 : 190, water ? 330 : 650, 1.57, 0.52, 0, 0.41)
-      this.tone(92, 68, 1.8, 0.28, 0, 'sine', 0.15)
-      if (water)
-        for (const [i, f] of [392, 587, 784, 880, 1175].entries()) this.tone(f, f * 0.998, 1.3, 0.12, i * 0.146)
-      else this.drum()
-    } else if (phase === 1) {
-      if (['cliff', 'rider', 'blaze'].includes(kind))
-        for (let i = 0; i < 7; i++) {
-          this.noise(750, 353, 0.13, 0.41, i * 0.101)
-          this.tone(178, 95, 0.15, 0.25, i * 0.101)
-        }
-      else if (kind === 'tiger') {
-        this.tone(203, 55, 0.92, 0.38, 0, 'sawtooth', 0.15)
-        this.noise(610, 89, 0.87, 0.92)
-      } else if (['chain', 'gate', 'clamp'].includes(kind))
-        for (let i = 0; i < 7; i++) {
-          this.noise(1850, 3300, 0.23, 0.35, i * 0.09)
-          this.tone(1046 + i * 74, 1516, 0.28, 0.16, i * 0.09)
-        }
-      else this.noise(190, 3200, 0.9, 0.57, 0, 0.39)
-      for (const f of [196, 294, 440]) this.tone(f, f, 1.27, 0.155, 0, 'triangle', 0.25)
-    } else if (phase === 2) {
-      this.drum()
-      this.drum(0.13)
-      this.noise(water ? 4500 : 1236, 89, 1.5, 0.89)
-      for (const f of [73, 146, 293]) this.tone(f, f * 0.88, 1.29, 0.22)
-    } else {
-      for (const [i, f] of [293.66, 440, 587.3, 880].entries())
-        this.tone(f, f, 1.61, 0.16, i * 0.11, 'triangle')
+  resolve(phase: number, score: readonly number[], family: string) {
+    const context = this.ctx
+    if (!this.enabled || !context || !this.output || !score[phase]) return
+    const channel = context.createGain()
+    channel.connect(this.output)
+    let cancel: (() => void) | void
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stop = () => {
+      if (timer !== undefined) clearTimeout(timer)
+      this.passages.delete(stop)
+      channel.disconnect()
+      cancel?.()
     }
+    try {
+      cancel = soundPassage(context, channel, phase, score, family)
+    } catch {
+      channel.disconnect()
+      return
+    }
+    this.passages.add(stop)
+    timer = setTimeout(stop, 3000)
   }
   dispose() {
     this.clear()
-    void this.ctx?.close()
+    const context = this.ctx
+    this.ctx = undefined
+    this.output?.disconnect()
+    this.output = undefined
+    if (context && context.state !== 'closed') void context.close().catch(() => {})
   }
 }

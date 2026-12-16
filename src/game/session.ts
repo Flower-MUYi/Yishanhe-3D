@@ -808,7 +808,7 @@ export function useSession() {
     if (!valid(id)) return
     try {
       if (preview) stage.show(tail(step(line(studyPosition(s)), s.move)))
-      await stage.finale(s, (a) => audio.finale(s.id, a))
+      await stage.finale(s, (phase, score, family) => audio.resolve(phase, score, family))
       if (!valid(id)) return
       if (playAll && s.index + 1 < filmCatalogue.length) {
         await playFilm(filmCatalogue[s.index + 1], true, true)
@@ -834,6 +834,7 @@ export function useSession() {
   }
   function seekFilm(t: number) {
     if (!ui.film || !stage || !Number.isFinite(t)) return
+    audio.clear()
     stage.seekFilm(Math.max(0, Math.min(1, t)))
   }
   function skip() {

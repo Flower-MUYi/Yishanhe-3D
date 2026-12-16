@@ -3,6 +3,7 @@ import { at, down, general, moves, type Position, type Move } from '../game/rule
 import type { Frame } from '../game/match'
 import { impact, brushTrail } from './motion'
 import { makeFilm } from './film'
+import type { FilmWindow, PassageSound } from './renewed/contract'
 import type { Study } from '../game/studies'
 import { decor } from './props'
 import { pavilion } from './pavilion'
@@ -57,6 +58,7 @@ export class Stage {
   private flourishes = group(this.scene)
   private locked = false
   private movie?: ReturnType<typeof makeFilm>
+  private movieWindow?: FilmWindow
   private film?: { progress: number; paused: boolean; dirty: boolean; scrubbed: boolean }
   get filmProgress() {
     return this.film?.progress ?? 0
@@ -74,6 +76,21 @@ export class Stage {
     this.wake()
   }
 
+  // Read the UI once per film or resize, not on every frame; this respects
+  // safe-area insets and the compact player on landscape phones.
+  private measureMovieWindow() {
+    const canvas = this.renderer.domElement
+    const overlay = canvas.parentElement?.querySelector('.film-overlay')
+    const header = overlay?.querySelector('.caption')?.getBoundingClientRect()
+    const tools = overlay?.querySelector('.film-tools')?.getBoundingClientRect()
+    const area = canvas.getBoundingClientRect()
+    this.movieWindow = undefined
+    if (!header || !tools || !area.height) return
+    const margin = Math.max(4, 0.012 * area.height)
+    const top = clamp((header.bottom - area.top + margin) / area.height)
+    const bottom = clamp((tools.top - area.top - margin) / area.height)
+    if (bottom > top) this.movieWindow = { top, bottom }
+  }
   private dropFilm() {
     if (this.movie) {
       this.movie.scene.traverse((o) => {
@@ -81,10 +98,11 @@ export class Stage {
       })
       release(this.movie.scene)
       this.movie = undefined
+      this.movieWindow = undefined
     }
     this.renderer.domElement.style.removeProperty('filter')
   }
-  async finale(study: Study, sound: (v: number) => void) {
+  async finale(study: Study, sound: PassageSound) {
     if (!this.frame) return
     this.cancel()
     this.locked = true
@@ -112,7 +130,13 @@ export class Stage {
     })
     if (!intro || this.film !== film) return
     try {
-      const movie = (this.movie = makeFilm(study, pos.board[king], this.scene.environment, sound))
+      // Use the authored pitches from the same miniature as the image. Only
+      // the transport owns a mixer; a silent render never creates audio nodes.
+      const movie: ReturnType<typeof makeFilm> = makeFilm(study, pos.board[king], null, (phase) =>
+        sound(phase, movie.score, movie.family)
+      )
+      this.movie = movie
+      this.measureMovieWindow()
       const complete = await new Promise<boolean>((resolve) => {
         let last = this.clock
         const tick = (time: number) => {
@@ -120,7 +144,7 @@ export class Stage {
           last = time
           const t = film.progress
           // A paused end frame is still a viewable illustration, not black.
-          movie.draw(t, this.w / this.h, !film.paused && !film.scrubbed)
+          movie.draw(t, this.w / this.h, !film.paused && !film.scrubbed, this.movieWindow)
           const gain = film.paused ? 1 : ease(clamp(t * 13)) * (1 - ease(clamp((t - 0.92) / 0.08)))
           if (gain < 1) surface.style.filter = 'brightness(' + gain + ')'
           else surface.style.removeProperty('filter')
@@ -257,6 +281,7 @@ export class Stage {
     this.rect = this.field.getBoundingClientRect()
     if (this.film) this.film.dirty = true
     this.renderer.setSize(this.w, this.h, false)
+    if (this.movie) this.measureMovieWindow()
     this.fit()
     this.wake()
   }

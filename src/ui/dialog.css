@@ -575,3 +575,32 @@ video {
   font: 600 17px var(--serif);
   padding: 6px;
 }
+
+/* Low landscape: keep captions in the top corners, off the central tableau. */
+@media (max-height: 435px) and (orientation: landscape) {
+  .film-overlay .caption {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    gap: 7px;
+    pointer-events: none;
+  }
+  .film-overlay .caption strong {
+    font-size: clamp(20px, 6vh, 29px);
+    line-height: 1.15;
+  }
+  .film-overlay .caption span {
+    writing-mode: horizontal-tb;
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .film-overlay .caption small {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #10191acc;
+  }
+}
