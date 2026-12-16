@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Side } from '../../game/rules'
 import type { FilmWindow, Passage } from './contract'
+import { kinetic } from './kineticScore'
 
 type Pose = readonly [x: number, z: number, yaw: number, lift: number, scale: number]
 type Rail = {
@@ -75,6 +76,8 @@ function sweep(scene: T.Scene, rail: Rail, hue: T.Color) {
     ratio: { value: 1 },
     source: { value: new T.Vector2() },
     pressure: { value: 0 },
+    impulse: { value: new T.Vector3(0, 0, 0) },
+    reflected: { value: hue.clone() },
   }
   const screen = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -89,7 +92,7 @@ function sweep(scene: T.Scene, rail: Rail, hue: T.Color) {
         gl_Position = vec4(position.xy, 0.999, 1.0);
       }`,
       fragmentShader: `
-      uniform vec3 dye, hue;
+      uniform vec3 dye, hue, impulse, reflected;
       uniform float ratio, pressure;
       uniform vec2 source;
       varying vec2 st;
@@ -104,6 +107,10 @@ function sweep(scene: T.Scene, rail: Rail, hue: T.Color) {
         float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5;
         vec3 paper = vec3(.0025,.0036,.005) + dye * (.19 + .40 * diffused + folds);
         paper += (.007 + .018 * pressure) * diffused * hue;
+        vec2 d = (st - impulse.xy) * vec2(max(.8, min(ratio,2.2)),1.);
+        float cloud = exp(-5.1 * dot(d,d));
+        float beam = exp(-10. * abs(d.y + .38*d.x)) * exp(-2.9 * dot(d,d));
+        paper += reflected * impulse.z * (cloud * .025 + beam * .016);
         paper *= .48 + .52 * vignette;
         gl_FragColor = vec4(paper,1.);
         #include <colorspace_fragment>
@@ -169,6 +176,7 @@ export function direct(scene: T.Scene, root: T.Group, passage: Passage, id: stri
   const hue = new T.Color(color)
   const background = sweep(scene, rail, hue)
   shadows(root)
+  const effects = kinetic(scene, root, passage, id)
 
   const wash = new T.HemisphereLight('#f4f9ff', '#ad8779', 1.31)
   const key = new T.DirectionalLight('#fff1dc', 2.14)
@@ -187,7 +195,7 @@ export function direct(scene: T.Scene, root: T.Group, passage: Passage, id: stri
   echo.color.lerp(new T.Color(defeated === 'b' ? '#d7edf6' : '#ff937e'), 0.35)
   scene.add(key, wash, rim, echo)
 
-  function view(t: number, ratio: number, window?: FilmWindow) {
+  function view(t: number, ratio: number, window?: FilmWindow, reduced = false) {
     const a = blend(t / (beats[2] + 0.055))
     const b = blend((t - beats[1]) / (0.98 - beats[1]))
     // The radius of a strike is a function of the score, not of elapsed
@@ -201,17 +209,18 @@ export function direct(scene: T.Scene, root: T.Group, passage: Passage, id: stri
     }
     const coord = (i: number) =>
       T.MathUtils.lerp(T.MathUtils.lerp(rail.from[i], rail.through[i], a), rail.to[i], b)
-    const azimuth = roll + coord(2)
-    const elevation = T.MathUtils.clamp(rise + coord(3), 0.19, 1.48)
+    const movement = reduced ? 0.26 : 1
+    const azimuth = roll + movement * coord(2)
+    const elevation = T.MathUtils.clamp(rise + movement * coord(3), 0.19, 1.48)
     const ratioFit = unit((ratio - 0.54) / 0.61)
-    const travel = 0.57 + 0.43 * ratioFit
+    const travel = (0.57 + 0.43 * ratioFit) * movement
     aim.set(centre.x + travel * coord(0), centre.y, centre.z + travel * coord(1))
 
     // A long lens keeps near and far piece markings legible. Width and
     // height are separate constraints: on a phone we preserve the flanks.
-    const distance = 11.6 + rail.key * 0.9 + 0.5 * (b - a) + 1.4 * (1 - ratioFit)
+    const distance = 11.6 + rail.key * 0.9 + 0.5 * (b - a) * movement + 1.4 * (1 - ratioFit)
     const plan = Math.max(vertical, (1.075 + 0.08 * Math.abs(azimuth)) / ratio)
-    const fraction = T.MathUtils.lerp(1, coord(4), 0.54 + 0.46 * ratioFit)
+    const fraction = T.MathUtils.lerp(1, coord(4), (0.54 + 0.46 * ratioFit) * movement)
     // Bounds of the designed action are .441 ± .39 of the full frame in
     // landscape. In the player, remap the entire interval between the actual
     // caption and controls. A portrait view is limited by width instead.
@@ -232,10 +241,14 @@ export function direct(scene: T.Scene, root: T.Group, passage: Passage, id: stri
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.updateMatrixWorld()
 
+    const impulse = effects.draw(t, camera, ratio, reduced)
+    background.impulse.value.copy(impulse)
+    background.reflected.value.copy(effects.lamp.color)
+    strike *= reduced ? 0.44 : 1
     key.position.set(5.7 * rail.key + 0.55 * (a - b), 8.1, 4.4 - 0.75 * b)
-    key.intensity = 2.11 + 0.14 * strike
-    rim.intensity = 1.31 + 0.26 * a + 0.36 * strike
-    echo.intensity = 0.28 + 0.34 * strike
+    key.intensity = 2.11 + 0.1 * strike
+    rim.intensity = 1.31 + 0.18 * a + 0.31 * strike + 0.12 * impulse.z
+    echo.intensity = 0.28 + 0.19 * strike
     background.ratio.value = ratio
     background.source.value.set(rail.key * 0.61 + coord(0) * 0.52, 0.39 + coord(1) * 0.28)
     background.pressure.value = strike

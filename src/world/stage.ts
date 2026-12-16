@@ -1,17 +1,18 @@
 import * as T from 'three'
-import { at, down, general, moves, type Position, type Move } from '../game/rules'
+import { at, down, general, type Position } from '../game/rules'
 import type { Frame } from '../game/match'
-import { impact, brushTrail } from './motion'
+import { BoardKinetics, type Markup } from './boardKinetics'
+import { KineticWeather } from './kineticWeather'
 import { makeFilm } from './film'
 import type { FilmWindow, PassageSound } from './renewed/contract'
 import type { Study } from '../game/studies'
 import { decor } from './props'
 import { pavilion } from './pavilion'
 import { place, Stones, table } from './board'
-import { PI, box, coat, glow, group, oval, release, ring, vec } from './forms'
+import { PI, group, release, vec } from './forms'
 import { scenes, studio, TAU, type SceneKey } from './art'
 export type View = 'front' | 'top' | 'orbit' | 'immersive'
-export type Markup = { selected: number; hint?: Move; safe: number[]; danger: number[]; showMoves: boolean }
+export type { Markup } from './boardKinetics'
 const clamp = (t: number, a = 0, b = 1) => Math.min(b, Math.max(a, t))
 const ease = (t: number) => t * t * (3 - 2 * t)
 export class Stage {
@@ -54,8 +55,12 @@ export class Stage {
   private events = new AbortController()
   private ticks = new Set<(t: number) => void>()
   private interrupt?: () => void
-  private spin?: T.Group
-  private flourishes = group(this.scene)
+  private kinetics = new BoardKinetics(this.marks)
+  private weather = new KineticWeather(this.scene)
+  private motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  private get reducedMotion() {
+    return this.motionPreference.matches
+  }
   private locked = false
   private movie?: ReturnType<typeof makeFilm>
   private movieWindow?: FilmWindow
@@ -116,16 +121,17 @@ export class Stage {
     const intro = await this.animate(510, (t) => {
       const a = ease(t)
       const at = focus.clone().multiplyScalar(a)
-      this.lens(
-        at,
-        30,
-        this.yaw,
-        this.pitch + 0.28 * a,
-        10.7 - 6.57 * a,
-        10.7 - 6.57 * a,
-        this.w / 2,
-        this.h / 2
-      )
+      if (!this.reducedMotion)
+        this.lens(
+          at,
+          30,
+          this.yaw,
+          this.pitch + 0.28 * a,
+          10.7 - 6.57 * a,
+          10.7 - 6.57 * a,
+          this.w / 2,
+          this.h / 2
+        )
       surface.style.filter = 'brightness(' + (1 - ease(clamp((t - 0.62) / 0.38))) + ')'
     })
     if (!intro || this.film !== film) return
@@ -144,7 +150,13 @@ export class Stage {
           last = time
           const t = film.progress
           // A paused end frame is still a viewable illustration, not black.
-          movie.draw(t, this.w / this.h, !film.paused && !film.scrubbed, this.movieWindow)
+          movie.draw(
+            t,
+            this.w / this.h,
+            !film.paused && !film.scrubbed,
+            this.movieWindow,
+            this.power || this.reducedMotion
+          )
           const gain = film.paused ? 1 : ease(clamp(t * 13)) * (1 - ease(clamp((t - 0.92) / 0.08)))
           if (gain < 1) surface.style.filter = 'brightness(' + gain + ')'
           else surface.style.removeProperty('filter')
@@ -211,6 +223,15 @@ export class Stage {
     this.resize()
     this.setView('front', false, true)
     this.eventsOn(canvas)
+    this.motionPreference.addEventListener(
+      'change',
+      () => {
+        this.kinetics.quality(this.power, this.reducedMotion)
+        if (this.film) this.film.dirty = true
+        this.wake()
+      },
+      { signal: this.events.signal }
+    )
     document.addEventListener(
       'visibilitychange',
       () => {
@@ -223,6 +244,7 @@ export class Stage {
   }
   setPower(v: boolean) {
     this.power = v
+    this.kinetics.quality(v, this.reducedMotion)
     for (const set of this.sets.values()) set.stones.power = v
     if (this.frame && !this.locked) this.show(this.frame)
     this.renderer.shadowMap.enabled = true
@@ -240,6 +262,8 @@ export class Stage {
     this.resize()
   }
   switchScene(k: SceneKey) {
+    this.kinetics.change(k, this.clock, !!this.active && k !== this.key)
+    this.weather.change(k, this.clock)
     this.key = k
     const s = scenes[k]
     if (this.active) this.active.root.visible = false
@@ -260,8 +284,8 @@ export class Stage {
     this.sky.intensity = k === 'dawn' ? 1.31 : 1.21
     this.active.surface.rotation.z = this.flip ? PI : 0
     this.active.numbers.forEach((o, i) => (o.visible = i === Number(this.flip)))
-    if (this.frame) this.show(this.frame)
-    this.wake()
+    if (this.frame && !this.locked) this.show(this.frame)
+    this.wake(1300)
   }
   private surround() {
     const immersive = this.preset === 'immersive'
@@ -286,7 +310,7 @@ export class Stage {
     this.wake()
   }
   wake(ms = 500) {
-    this.activeUntil = this.clock + ms
+    this.activeUntil = Math.max(this.activeUntil, this.clock + ms)
   }
   rememberView(custom: boolean) {
     const goal = { ...this.goal },
@@ -304,6 +328,7 @@ export class Stage {
     }
   }
   setView(v: View, flip = this.flip, instant = false) {
+    this.kinetics.point(-1)
     this.flip = flip
     this.preset = v
     this.surround()
@@ -325,7 +350,7 @@ export class Stage {
       yaw: this.yaw + Math.atan2(Math.sin(delta), Math.cos(delta)),
       zoom: 1,
     }
-    if (instant) {
+    if (instant || this.reducedMotion) {
       this.yaw = this.goal.yaw
       this.pitch = this.goal.pitch
       this.zoom = 1
@@ -498,6 +523,10 @@ export class Stage {
       },
       opt
     )
+    const clearHover = () => {
+      if (this.kinetics.point(-1)) this.wake(120)
+    }
+    c.addEventListener('pointerleave', clearHover, opt)
     const length = () => {
       const [a, b] = Array.from(points.values())
       return Math.hypot(a[0] - b[0], a[1] - b[1])
@@ -506,6 +535,7 @@ export class Stage {
       'pointerdown',
       (e) => {
         if (e.button !== 0 || this.locked) return
+        clearHover()
         c.setPointerCapture(e.pointerId)
         points.set(e.pointerId, [e.clientX, e.clientY])
         if (points.size === 1) {
@@ -525,8 +555,11 @@ export class Stage {
         if (this.locked) return
         const last = points.get(e.pointerId)
         if (!last) {
-          if (e.pointerType === 'mouse')
-            c.style.cursor = this.square(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab'
+          if (e.pointerType === 'mouse') {
+            const i = this.square(e.clientX, e.clientY)
+            c.style.cursor = i >= 0 ? 'pointer' : 'grab'
+            if (this.kinetics.point(i)) this.wake(120)
+          }
           return
         }
         points.set(e.pointerId, [e.clientX, e.clientY])
@@ -562,6 +595,7 @@ export class Stage {
       (e) => {
         e.preventDefault()
         if (this.locked) return
+        clearHover()
         this.goal.zoom = clamp(this.goal.zoom * Math.exp(-e.deltaY * 0.001), 0.68, 2.3)
         this.wake(800)
         this.callbacks.view()
@@ -570,6 +604,7 @@ export class Stage {
     )
   }
   show(frame: Frame) {
+    this.kinetics.show(frame, this.clock)
     this.frame = frame
     this.pieces.clear()
     this.bySquare.clear()
@@ -583,88 +618,19 @@ export class Stage {
     })
     this.mark({ selected: -1, safe: [], danger: [], showMoves: true })
   }
-  mark({ selected, hint, safe, danger, showMoves }: Markup) {
+  mark(marks: Markup) {
     if (!this.frame) return
-    release(this.marks)
-    this.marks = group(this.scene)
-    this.spin = undefined
-    this.selected = selected
-    const { pos, last, check } = this.frame
-    const halo = (i: number, color: string, r = 0.475, size = 0.018, brackets = false) => {
-      if (i < 0) return
-      const g = group(this.marks)
-      g.position.copy(place(i, 0.055))
-      const m = glow(color)
-      if (!brackets) ring(g, m, r, size, 0)
-      else
-        for (let n = 0; n < 4; n++) {
-          const o = group(g)
-          o.rotation.y = (n * PI) / 2
-          for (let j = 0; j < 2; j++)
-            box(
-              o,
-              m,
-              j ? [0.21, 0.026, size * 2] : [size * 2, 0.026, 0.21],
-              j ? [r - 0.088, 0, r] : [r, 0, r - 0.088],
-              0.008
-            )
-        }
-      return g
-    }
-    if (last) {
-      halo(last.from, '#9a4a23', 0.21, 0.019)
-      halo(last.to, '#943f16', 0.46, 0.028, true)
-    }
-    for (const i of safe) halo(i, '#138568', 0.46, 0.021, true)
-    for (const i of danger) halo(i, '#c33121', 0.46, 0.021, true)
-    if (check) halo(general(pos.board, pos.turn), '#e72d1b', 0.46, 0.044)
-    if (selected >= 0) {
-      this.spin = halo(selected, '#ffdf62', 0.493, 0.036)
-      if (this.spin)
-        for (let n = 0; n < 4; n++) {
-          const a = group(this.spin)
-          a.rotation.y = (n * PI) / 2
-          box(a, glow('#fff6b2'), [0.075, 0.033, 0.075], [0.49, 0.023, 0]).rotation.y = PI / 4
-        }
-      if (showMoves)
-        for (const m of moves(pos, selected)) {
-          if (pos.board[m.to]) halo(m.to, '#d33124', 0.46, 0.04)
-          else {
-            const o = halo(m.to, '#165840', 0.118, 0.015)!
-            const dot = oval(
-              o,
-              coat('#097659', 0.34, 0.25, { transparent: true, depthTest: false, depthWrite: false }),
-              [0.092, 0.048, 0.092],
-              [0, 0, 0],
-              12
-            )
-            dot.renderOrder = 9
-            dot.castShadow = false
-          }
-        }
-    }
-    if (hint) {
-      halo(hint.from, '#24b28a', 0.47, 0.036)
-      halo(hint.to, '#e76517', 0.47, 0.04)
-      const a = place(hint.from, 0.41),
-        b = place(hint.to, 0.41),
-        v = b.clone().sub(a)
-      const arrow = new T.ArrowHelper(v.clone().normalize(), a, v.length(), 0x058a71, 0.35, 0.23)
-      this.marks.add(arrow)
-      const g = group(this.marks)
-      g.position.copy(a)
-      g.lookAt(b)
-      box(g, glow('#058a71'), [0.062, 0.037, v.length() - 0.22], [0, 0, v.length() / 2 - 0.1])
-    }
-    this.wake()
+    this.selected = marks.selected
+    this.kinetics.mark(marks, this.clock)
+    this.wake(marks.hint && !this.reducedMotion ? 850 : 500)
   }
   cancel() {
     this.film = undefined
     this.interrupt?.()
     this.interrupt = undefined
     this.dropFilm()
-    release(this.flourishes)
-    this.flourishes = group(this.scene)
+    this.kinetics.cancel()
+    this.activeUntil = this.clock
     this.locked = false
     this.ticks.clear()
     this.fit()
@@ -699,61 +665,48 @@ export class Stage {
       b = place(j, 0.037),
       distance = a.distanceTo(b)
     let landed = false
-    const ornament = group(this.flourishes),
-      path = group(ornament)
-    const stroke = brushTrail(path, a, b, !!victim)
+    const calm = this.reducedMotion
     const maxH = 0.32 + Math.min(3, distance) * 0.075 + (flips ? 0.24 : 0)
+    this.kinetics.launch(from, to, maxH)
     const next = flips ? this.stones.create(to.pos.board[j]).children[0] : null
     if (next) {
       next.visible = false
       obj.add(next)
     }
     this.locked = true
-    const ok = await this.animate(fast ? 245 : flips ? 575 : 320 + Math.sqrt(distance) * 48, (t) => {
-      const k = ease(clamp(t / 0.91)),
-        h = maxH * 4 * k * (1 - k)
-      stroke(k, maxH)
-      obj.position.lerpVectors(a, b, k)
-      coin.position.y = h
-      coin.rotation.z = flips ? -PI * k : 0.065 * Math.sin(k * TAU)
-      if (next) {
-        next.position.y = h
-        next.rotation.z = PI * (1 - k)
-        coin.visible = k < 0.5
-        next.visible = !coin.visible
-      }
-      if (victim) {
-        const v = ease(clamp((t - 0.73) / 0.13))
-        victim.scale.setScalar(Math.max(0.001, 1 - v))
-        victim.position.y = 0.037 + v * 0.15
-        victim.rotation.y += v * 0.048
-      }
-      if (!landed && t >= 0.843) {
-        landed = true
-        land()
-        const pulse = impact(
-          ornament,
-          j,
-          from.pos.turn,
-          !!victim,
-          to.check,
-          b.clone().sub(a).normalize(),
-          this.power
-        )
-        const start = this.clock
-        const burst = (time: number) => {
-          const u = clamp((time - start) / (victim ? 570 : 330))
-          pulse(u)
-          if (u === 1) {
-            this.ticks.delete(burst)
-            release(ornament)
-          }
+    const ok = await this.animate(
+      calm ? 125 : fast ? 245 : flips ? 575 : 320 + Math.sqrt(distance) * 48,
+      (t) => {
+        const k = calm ? Number(t >= 0.72) : ease(clamp(t / 0.91)),
+          h = maxH * 4 * k * (1 - k)
+        obj.position.lerpVectors(a, b, k)
+        this.kinetics.track(k, obj.position)
+        coin.position.y = h
+        coin.rotation.z = flips ? -PI * k : 0.065 * Math.sin(k * TAU)
+        if (next) {
+          next.position.y = h
+          next.rotation.z = PI * (1 - k)
+          coin.visible = k < 0.5
+          next.visible = !coin.visible
         }
-        this.ticks.add(burst)
+        if (victim) {
+          const v = calm ? k : ease(clamp((t - 0.73) / 0.13))
+          victim.scale.setScalar(Math.max(0.001, 1 - v))
+          victim.position.y = 0.037 + v * 0.15
+          victim.rotation.y = (this.flip ? PI : 0) + v * 0.31
+        }
+        if (!landed && t >= (calm ? 0.72 : 0.843)) {
+          landed = true
+          land()
+          this.kinetics.land(to, this.clock)
+        }
       }
-    })
-    this.locked = false
-    if (ok) this.show(to)
+    )
+    if (ok) {
+      this.locked = false
+      this.kinetics.arrived(from, to)
+      this.show(to)
+    }
     return ok
   }
   private loop = (time: number) => {
@@ -766,7 +719,7 @@ export class Stage {
       return
     }
     const dt = this.last ? Math.min(65, time - this.last) : 16
-    const moving = this.ticks.size || this.clock < this.activeUntil
+    const moving = this.ticks.size || this.kinetics.active || this.clock < this.activeUntil
     if (this.last && time - this.last < (moving ? (this.power ? 29 : 6) : this.power ? 95 : 49)) return
     this.last = time
     this.clock += dt
@@ -777,23 +730,36 @@ export class Stage {
       this.zoom += (this.goal.zoom - this.zoom) * a
       this.fit()
     }
-    if (this.spin) this.spin.rotation.y = this.clock * 0.0009
+    const floating = this.selected >= 0 && !this.power && !this.reducedMotion
     for (const [i, o] of this.bySquare) {
       if (!this.locked)
-        o.children[0].position.y = i === this.selected ? 0.125 + 0.024 * Math.sin(this.clock * 0.005) : 0
+        o.children[0].position.y =
+          i === this.selected ? 0.125 + (floating ? 0.024 * Math.sin(this.clock * 0.005) : 0) : 0
     }
     const immersive = this.preset === 'immersive'
     const hasScenery =
       immersive ||
       (this.w / this.h > 1.24 && this.preset !== 'orbit' && Math.cos(this.yaw + (this.flip ? PI : 0)) > 0.934)
-    // A settled mobile board has no animated objects. Changes call wake().
-    if (!moving && !hasScenery && !this.spin) return
+    // A settled mobile / reduced-motion board does not need a background
+    // render loop. Keep the scenery itself, frozen at its rest pose.
+    if (!moving && (!hasScenery || this.reducedMotion) && !floating) return
+    const weatherClock = this.reducedMotion ? 0 : this.clock
     this.renderer.shadowMap.autoUpdate = !!moving || !!this.movie
-    this.sets.get(this.key)!.drift(this.clock, this.flip, hasScenery)
+    this.sets.get(this.key)!.drift(weatherClock, this.flip, hasScenery)
     this.ticks.forEach((f) => f(this.clock))
     if (this.movie) this.renderer.render(this.movie.scene, this.movie.camera)
     else {
-      if (immersive) this.courtyards.get(this.key)?.draw(this.clock, this.renderer, this.camera, this.power)
+      if (immersive) this.courtyards.get(this.key)?.draw(weatherClock, this.renderer, this.camera, this.power)
+      this.kinetics.draw(this.clock)
+      this.weather.draw(
+        this.clock,
+        this.camera,
+        this.flip,
+        hasScenery,
+        this.power,
+        immersive,
+        this.reducedMotion
+      )
       this.renderer.render(this.scene, this.camera)
     }
   }
@@ -807,6 +773,8 @@ export class Stage {
     for (const surround of this.courtyards.values()) surround.dispose()
     this.courtyards.clear()
     this.scene.environment?.dispose()
+    this.kinetics.dispose()
+    this.weather.dispose()
     release(this.scene)
     this.renderer.dispose()
   }

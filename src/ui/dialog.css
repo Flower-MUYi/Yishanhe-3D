@@ -33,18 +33,38 @@
 }
 .dialog h2:before {
   content: '';
-  height: 19px;
-  width: 5px;
-  background: #a23d28;
-  border-radius: 1px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  background: #ac4231;
+  border: 1px solid #963423;
+  box-shadow: inset 0 0 0 2px #ffeabf;
+  transform: rotate(45deg);
+  border-radius: 2px;
 }
 .dialog-head {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 10px;
+}
+.dialog-head::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  bottom: -1px;
+  width: 82%;
+  height: 2px;
+  background: linear-gradient(to right, #b77d37 0%, #ecc889 32%, transparent 100%);
+  transform-origin: left;
+}
+.dialog :is(button, input, select):focus-visible {
+  outline: 2px solid #7a451d;
+  outline-offset: 2px;
 }
 .dialog-head .icon {
   width: 31px;
@@ -304,29 +324,116 @@ form input {
 }
 .scenes {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .scenes button {
+  --seal: #205d47;
+  --wash: #e7efdd;
+  position: relative;
+  overflow: hidden;
   text-align: left;
   padding: 8px 14px 8px 8px;
   border-radius: 9px;
   justify-content: flex-start;
   gap: 15px;
 }
+.scenes button:nth-child(2) {
+  --seal: #873d26;
+  --wash: #fae7d3;
+}
+.scenes button:nth-child(3) {
+  --seal: #245275;
+  --wash: #e0eff1;
+}
+.dialog .scenes button.chosen {
+  color: var(--seal);
+  background: linear-gradient(105deg, var(--wash), #fffaf0 87%);
+  border-color: var(--seal);
+  box-shadow:
+    inset 0 0 0 2px var(--wash),
+    inset 0 0 0 3px #ac8b5140;
+}
 .scenes img {
   width: 41%;
   aspect-ratio: 1.72;
   border-radius: 6px;
   object-fit: cover;
+  background-color: var(--wash);
+  box-shadow: 0 0 0 1px #94764942;
 }
 .scenes span {
   gap: 9px;
 }
 .scenes b {
   font: 600 18px var(--serif);
+  letter-spacing: 0.07em;
+}
+.scenes small {
+  color: #685334;
+  line-height: 1.45;
 }
 .scenes svg {
   margin-left: auto;
+  width: 23px;
+  height: 23px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--seal);
+  color: #fff8db;
+  stroke-width: 2.4;
+  box-shadow:
+    0 0 0 2px #fff4da,
+    0 0 0 3px #b89964;
+}
+@media (hover: hover) {
+  .dialog .scenes button:hover {
+    color: var(--seal);
+    box-shadow:
+      inset 0 0 0 1px #b68c48,
+      0 3px 10px #51331413;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fade-enter-active .dialog-head::after {
+    animation: draw-rule 0.31s ease-out;
+  }
+  .scenes button::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: calc(41% - 9px);
+    border-radius: 6px;
+    background: linear-gradient(115deg, transparent 38%, #fff1c25e 50%, transparent 62%) 120% 0 / 310% 100%;
+  }
+  .scenes button:is(:hover, :focus-visible)::after {
+    animation: turn-silk 0.58s ease-out;
+  }
+  .angles button svg {
+    transition: transform 0.23s cubic-bezier(0.2, 0.75, 0.18, 1);
+  }
+  .angles button:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+}
+@keyframes draw-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes turn-silk {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
 }
 .network {
   display: flex;

@@ -102,6 +102,7 @@ export function useSession() {
   const pref = reactive(prefs()),
     audio = new Sound()
   audio.enabled = pref.audio
+  audio.setTimbre(pref.scene)
   const ui = reactive({
     ready: false,
     failure: '',
@@ -1287,6 +1288,7 @@ export function useSession() {
     () => pref.scene,
     (k) => {
       stage?.switchScene(k)
+      audio.scene(k)
       mark()
     }
   )

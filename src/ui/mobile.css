@@ -367,6 +367,30 @@
   .dialog h2 {
     font-size: 20px;
   }
+  .scenes {
+    gap: 10px;
+  }
+  .scenes button {
+    gap: 10px;
+    padding-right: 10px;
+    min-height: 74px;
+  }
+  .scenes button span {
+    min-width: 0;
+    gap: 5px;
+  }
+  .scenes b {
+    font-size: 16px;
+  }
+  .scenes small {
+    font-size: 12px;
+    text-wrap: balance;
+  }
+  .scenes svg {
+    width: 19px;
+    height: 19px;
+    padding: 3px;
+  }
   .dialog h3 {
     margin: 13px 0 9px;
     font-size: 15px;
@@ -609,8 +633,63 @@
 .compact .editor-pieces {
   margin: 6px 0;
 }
+@media (max-width: 350px) {
+  .scenes button {
+    gap: 8px;
+  }
+  .scenes img {
+    width: 35%;
+  }
+  .scenes button::after {
+    width: calc(35% - 6px);
+  }
+}
+/* A horizontal phone should not have to scroll to discover the third table. */
+@media (min-width: 510px) and (max-height: 520px) and (orientation: landscape) {
+  .modal-scene {
+    width: min(664px, 100%);
+    padding: 14px 16px 18px;
+  }
+  .modal-scene .dialog-head {
+    padding-bottom: 7px;
+    margin-bottom: 10px;
+  }
+  .scenes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .scenes button {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 8px 12px;
+  }
+  .scenes img,
+  .scenes button::after {
+    height: clamp(52px, 25dvh, 118px);
+  }
+  .scenes img {
+    width: 100%;
+  }
+  .scenes button::after {
+    width: calc(100% - 16px);
+  }
+  .scenes button span {
+    align-items: center;
+    gap: 4px;
+  }
+  .scenes small {
+    font-size: 12px;
+  }
+  .scenes svg {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

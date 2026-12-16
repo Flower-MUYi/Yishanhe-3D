@@ -51,11 +51,11 @@ export function makeFilm(
   // camera and all moving parts exactly, without generating a second strike.
   // Replay constructs a fresh scene and thus a fresh cursor.
   let cursor = 0
-  function draw(norm: number, aspect: number, sound = true, window?: FilmWindow) {
+  function draw(norm: number, aspect: number, sound = true, window?: FilmWindow, reduced = false) {
     const t = Number.isFinite(norm) ? T.MathUtils.clamp(norm, 0, 1) : 0
     const ratio = Number.isFinite(aspect) && aspect > 0 ? aspect : 1
     passage.seek(t)
-    view(t, ratio, window)
+    view(t, ratio, window, reduced)
     while (cursor < beats.length && beats[cursor] <= t) {
       const phase = cursor++
       if (sound) play(phase)
